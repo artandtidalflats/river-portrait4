@@ -249,45 +249,33 @@ function draw() {
 
 // アニメーション
 function animate(time) {
-  if (!phaseStart) {
+
+if (phase === "drift") {
+
+  particles.forEach(p => {
+
+    // 真下へゆっくり移動
+    p.y += p.vy * 0.35 * p.flowSpeed;
+
+    // 左右の移動・回転はしない
+    p.x = p.originX;
+    p.rotation = 0;
+
+    // 画面下部でゆっくり消える
+    if (p.y > H * 0.65) {
+      p.alpha *= 0.998;
+    }
+  });
+
+  // 次の短歌へ
+  if (elapsed >= DRIFT_TIME) {
+    poemIndex = (poemIndex + 1) % poems.length;
+    phase = "read";
     phaseStart = time;
+    createPoem();
   }
+}
 
-  let elapsed = time - phaseStart;
-
-  // 読める状態から流れる状態へ
-  if (phase === "read" && elapsed >= READ_TIME) {
-    beginDrift(time);
-    elapsed = 0;
-  }
-
-  if (phase === "drift") {
-
-    particles.forEach(p => {
-
-      // 下方向へ流れる
-      p.y += p.vy * p.flowSpeed;
-
-      // 左右への蛇行
-      const wave =
-        Math.sin(time * p.flowFreq + p.flowOffset)
-        * p.flowAmp;
-
-      // 小さな不規則な揺らぎ
-      const turbulence =
-        Math.sin(time * 0.003 + p.flowOffset) * 0.7;
-
-      p.x =
-        p.originX + p.vx * elapsed + wave + turbulence;
-
-      // 回転
-      p.rotation += p.spin;
-
-      // 画面下部で徐々に消える
-      if (p.y > H * 0.65) {
-        p.alpha *= 0.994;
-      }
-    });
 
     // 次の短歌へ
     if (elapsed >= DRIFT_TIME) {
